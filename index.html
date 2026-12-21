@@ -120,7 +120,8 @@
   .board.show .board-row { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 48px; align-items: center; }
   .board.show .side { display: flex; flex-direction: column; justify-content: center; height: 100%; overflow: hidden; }
   .board.show .side .wnd .in { padding: 8px; }
-  .board.show #qr { width: min(100%, calc(100vh - 220px)); height: auto; aspect-ratio: 1; margin: 4px auto; }
+  .board.show #qr { width: min(100%, calc(100vh - 280px)); height: auto; aspect-ratio: 1; margin: 4px auto; }
+  .live-next { display: block; width: 100%; margin-top: 8px; min-height: 48px; border: 2px solid #FFFFFF; background: #000000; color: #FFFFFF; font-size: 20px; }
   .board.show #qr canvas, .board.show #qr img { width: 100% !important; height: auto !important; }
   .side { min-height: 0; overflow: auto; }
   .side .wnd { margin: 6px 0; }
@@ -456,6 +457,20 @@ function localApi(p) {
     s.players.push(row); saveLocal(s);
     return { ok: true, id: row.id, name: row.name, charId: row.charId, targetSec: row.targetSec };
   }
+  if (action === "update") {
+    var uname = String(p.name || "").trim();
+    var uchar = parseInt(p.charId, 10);
+    if (!uname) return { ok: false, error: "name" };
+    if (!(uchar >= 0 && uchar <= 19)) return { ok: false, error: "char" };
+    var up = null;
+    for (var u = 0; u < s.players.length; u++) if (s.players[u].id === p.id) up = s.players[u];
+    if (!up) return { ok: false, error: "not found" };
+    if (up.status !== "ready") return { ok: false, error: "locked" };
+    up.name = Array.from(uname).slice(0, 16).join("");
+    up.charId = uchar;
+    saveLocal(s);
+    return { ok: true, id: up.id, name: up.name, charId: up.charId, targetSec: up.targetSec };
+  }
   if (action === "cancel") {
     s.players = s.players.filter(function (pl) { return !(pl.id === p.id && pl.status === "ready"); });
     saveLocal(s); return { ok: true };
@@ -563,6 +578,8 @@ var renderedPhase = "";
 var selected = 0;
 var nameDraft = "";
 var entering = false;
+var editingId = null;
+var editReturn = "joined";
 
 function saveSession() {
   sessionStorage.setItem(SS_KEY, JSON.stringify({
@@ -605,13 +622,18 @@ function paintEntry() {
       svgOf(c, 64) +
       '<span class="lb"><span class="cur' + (on ? " bl" : "") + '" style="visibility:' + (on ? "visible" : "hidden") + '">▶</span><span class="nm' + long + '">' + esc(c.name) + "</span></span></button>";
   }).join("");
-  app.innerHTML = '<div class="phone"><h1 class="logo">エントリー</h1><p class="sub">体内時計チャレンジ</p>' + localBanner() +
+  var editing = !!editingId;
+  app.innerHTML = '<div class="phone"><h1 class="logo">' + (editing ? "かえる" : "エントリー") + '</h1><p class="sub">体内時計チャレンジ</p>' + localBanner() +
     wnd("", '<form id="entryForm" autocomplete="off"><div class="stat"><span class="k">なまえ</span><input id="name" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに なまえ" value="' + esc(nameDraft) + '"></div>' +
       '<div class="stat"><span class="k">キャラ</span><span id="selname">' + esc(CHARACTERS[selected].name) + "</span></div>" +
       '<p id="emsg" class="bad"></p><div class="gap"></div><div class="grid" id="grid">' + cells + "</div>" +
-      '<div class="gap"></div><button type="submit" class="stop" id="go">エントリー</button></form>') +
+      '<div class="gap"></div><button type="submit" class="stop" id="go">' + (editing ? "かえる" : "エントリー") + "</button>" +
+      (editing ? '<button type="button" class="cmd" id="backEdit"><span class="cur" style="visibility:hidden">▶</span>もどる</button>' : "") +
+      "</form>") +
     "</div>";
   document.getElementById("entryForm").addEventListener("submit", onEntry);
+  var back = document.getElementById("backEdit");
+  if (back) back.onclick = cancelEdit;
   document.getElementById("grid").addEventListener("click", function (e) {
     var node = e.target && e.target.nodeType === 1 ? e.target : e.target.parentElement;
     var btn = node && node.closest ? node.closest(".cell") : null;
@@ -651,11 +673,12 @@ async function onEntry(e) {
   em.textContent = "";
   try {
     await sfx.resume();
-    var r = await api({ action: "entry", name: name, charId: selected });
+    var r = editingId ? await saveEdit(name) : await api({ action: "entry", name: name, charId: selected });
     if (!r || !r.ok) throw new Error("ng");
     sfx.levelUp();
     player.id = r.id; player.name = r.name || name; player.charId = r.charId;
-    player.targetSec = r.targetSec || 15; player.phase = "joined";
+    player.targetSec = r.targetSec || 15; player.phase = editingId ? editReturn : "joined";
+    editingId = null;
     player.sendState = "idle"; player.elapsedMs = null;
     saveSession();
     entering = false;
@@ -668,18 +691,52 @@ async function onEntry(e) {
   }
 }
 
+async function saveEdit(name) {
+  var updated = null;
+  try { updated = await api({ action: "update", id: editingId, name: name, charId: selected }); }
+  catch (e) { updated = null; }
+  if (updated && updated.ok) return updated;
+  if (updated && updated.error === "locked") return updated;
+  var created = await api({ action: "entry", name: name, charId: selected });
+  if (!created || !created.ok) return created;
+  try { await api({ action: "cancel", id: editingId }); } catch (e) {}
+  return created;
+}
+
+function openEdit() {
+  if (!player.id) return;
+  if (player.phase !== "joined" && player.phase !== "ready" && player.phase !== "wait") return;
+  editingId = player.id;
+  editReturn = player.phase === "joined" ? "joined" : "ready";
+  nameDraft = player.name || "";
+  selected = player.charId || 0;
+  player.phase = "entry";
+  renderedPhase = "";
+  renderPlayer();
+}
+
+function cancelEdit() {
+  if (!editingId) return;
+  player.phase = editReturn;
+  editingId = null;
+  renderedPhase = "";
+  renderPlayer();
+}
+
 function paintJoined() {
   var ch = charBy(player.charId);
   app.innerHTML = '<div class="phone"><h1 class="logo">エントリーした</h1><p class="sub">' + esc(player.name) + "</p>" +
     wnd("", '<div class="hero">' + svgOf(ch, 72) + "<div><div class=\"pname\">" + esc(player.name) + "</div><div class=\"job\">" + esc(ch.name) + "</div></div></div>" +
       '<p class="center">つぎの画面で 計測スタート</p>' +
-      '<button type="button" class="stop" id="toStart">つぎへ</button>') +
+      '<button type="button" class="stop" id="toStart">つぎへ</button>' +
+      '<button type="button" class="cmd" id="editBtn"><span class="cur" style="visibility:hidden">▶</span>なまえとアイコンをかえる</button>') +
     "</div>";
   document.getElementById("toStart").onclick = function () {
     player.phase = "ready";
     saveSession();
     renderPlayer();
   };
+  document.getElementById("editBtn").onclick = openEdit;
 }
 
 function paintReady() {
@@ -687,7 +744,8 @@ function paintReady() {
   app.innerHTML = '<div class="phone"><h1 class="logo">計測スタート</h1><p class="sub">' + esc(player.name) + "</p>" +
     wnd("", '<div class="hero">' + svgOf(ch, 72) + "<div><div class=\"pname\">" + esc(player.name) + "</div><div class=\"job\">" + esc(ch.name) + "</div></div></div>" +
       '<p class="center">もくひょう <span id="readyTarget">' + player.targetSec + "</span>びょう</p>" +
-      '<button type="button" class="stop" id="startBtn">計測スタート</button>') +
+      '<button type="button" class="stop" id="startBtn">計測スタート</button>' +
+      '<button type="button" class="cmd" id="editBtn"><span class="cur" style="visibility:hidden">▶</span>なまえとアイコンをかえる</button>') +
     "</div>";
   var btn = document.getElementById("startBtn");
   var okAt = Date.now() + 500;
@@ -695,6 +753,7 @@ function paintReady() {
     if (Date.now() < okAt) return;
     onStart();
   };
+  document.getElementById("editBtn").onclick = openEdit;
 }
 
 function paintRunning() {
@@ -1139,11 +1198,13 @@ function renderDisplay(goFull) {
     '<div class="board-row"><div class="side">' +
     wnd("", '<p class="center">スマホで参加</p><div id="qr"></div>') +
     wnd("", '<p class="center">目標 <span class="goal" id="targetBig">' + state.target + '</span> びょう</p><p id="counts" class="center"></p>') +
+    '<button type="button" class="live-next" id="liveResult">結果を映す</button>' +
     '</div><div id="party" class="party"></div></div></div>';
   makeQr();
   paintTarget();
   paintParty();
   paintConn();
+  document.getElementById("liveResult").onclick = function () { startResults(); };
 }
 
 function makeQr() {
@@ -1451,6 +1512,11 @@ document.addEventListener("keydown", function (e) {
     if (document.fullscreenElement) return;
     if (state.mode === "results") { e.preventDefault(); leaveResults(); }
     else if (state.mode === "lobby") { e.preventDefault(); renderSetup(); }
+    return;
+  }
+  if (state.mode === "lobby" && e.key === "Enter") {
+    e.preventDefault();
+    startResults();
     return;
   }
   if (state.mode === "results" && (e.key === "Enter" || e.key === "ArrowRight" || e.key === " ")) {

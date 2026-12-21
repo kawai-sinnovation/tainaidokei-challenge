@@ -82,6 +82,7 @@ function dispatch_(action, p) {
     case 'list': return listPayload_();
     case 'begin': return begin_();
     case 'entry': return entry_(p);
+    case 'update': return update_(p);
     case 'cancel': return cancel_(p);
     case 'submit': return submit_(p);
     case 'setTarget': return setTarget_(p);
@@ -228,6 +229,21 @@ function entry_(p) {
   var now = Date.now();
   players_().appendRow([id, name, charId, 'ready', target, '', '', '', now, '', '']);
   return { ok: true, id: id, name: name, charId: charId, targetSec: target };
+}
+
+function update_(p) {
+  var id = String(p.id || '');
+  var name = cleanName_(p.name);
+  var charId = parseInt(p.charId, 10);
+  if (!id) return { ok: false, error: 'id' };
+  if (!name) return { ok: false, error: 'name' };
+  if (!(charId >= 0 && charId <= 19)) return { ok: false, error: 'char' };
+  var sh = players_();
+  var found = findRow_(sh, id);
+  if (!found) return { ok: false, error: 'not found' };
+  if (String(found.row[3]) !== 'ready') return { ok: false, error: 'locked' };
+  sh.getRange(found.index, 2, 1, 2).setValues([[name, charId]]);
+  return { ok: true, id: id, name: name, charId: charId, targetSec: parseInt(found.row[4], 10) || getTarget_() };
 }
 
 function cancel_(p) {
