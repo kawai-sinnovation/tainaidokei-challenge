@@ -3,14 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10131A">
+<meta name="theme-color" content="#071428">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="たいないどけい">
 <title>たいないどけいチャレンジ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%233B6FE0'/%3E%3Ccircle cx='32' cy='34' r='16' fill='%23F3C7A4'/%3E%3Ccircle cx='26' cy='33' r='2' fill='%231C1917'/%3E%3Ccircle cx='38' cy='33' r='2' fill='%231C1917'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230C2348'/%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='none' stroke='%23F0C14A' stroke-width='3'/%3E%3Ccircle cx='32' cy='34' r='14' fill='%23F3C7A4'/%3E%3Cpath d='M18 28c4-12 24-12 28 0c-6-5-22-5-28 0z' fill='%23F2C14E'/%3E%3Ccircle cx='27' cy='34' r='1.8' fill='%231C1917'/%3E%3Ccircle cx='37' cy='34' r='1.8' fill='%231C1917'/%3E%3C/svg%3E">
 <!--
   たいないどけいチャレンジ（忘年会）
   1. Code.gs をスプレッドシートの Apps Script に貼り、setup を実行
@@ -20,7 +20,7 @@
   会場スクリーンは ?admin=1 （設定してから「画面に映す」）
 -->
 <style>
-  :root { color-scheme: dark; --bg:#10131A; --card:#1A1F2B; --line:#2C3446; --text:#F3F5FA; --muted:#9AA3B5; --accent:#6EA8FF; --gold:#F5C451; --bad:#FF6B6B; }
+  :root { color-scheme: dark; --bg:#071428; --card:#0C2348; --line:#F0C14A; --text:#FFF8E7; --muted:#D7C7A1; --accent:#F0C14A; --gold:#F0C14A; --bad:#FF6B6B; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); color: var(--text); min-height: 100%; }
   body {
@@ -32,14 +32,17 @@
     -webkit-user-select: none;
     user-select: none;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background:
+      radial-gradient(1200px 500px at 50% -10%, #12305F 0%, transparent 60%),
+      var(--bg);
   }
   button, input { font-family: inherit; font-weight: 700; font-size: inherit; color: var(--text); background: transparent; }
-  button { cursor: pointer; border: 0; border-radius: 14px; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
+  button { cursor: pointer; border: 0; border-radius: 10px; -webkit-appearance: none; appearance: none; touch-action: manipulation; }
   button:focus { outline: none; }
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   input {
-    border: 1px solid var(--line);
-    border-radius: 12px;
+    border: 1px solid #C9A24A;
+    border-radius: 8px;
     -webkit-appearance: none;
     appearance: none;
     outline: none;
@@ -47,39 +50,43 @@
     width: 100%;
     font-size: 16px;
     font-weight: 500;
-    background: #121722;
+    background: #08182F;
     caret-color: var(--accent);
   }
-  input:focus { border-color: var(--accent); }
-  input::placeholder { color: #6D7688; }
+  input:focus { border-color: #FFF3C4; }
+  input::placeholder { color: #8E8164; }
   .g { color: var(--gold); }
   .bad { color: var(--bad); }
-  .logo { text-align: center; color: var(--text); font-size: 28px; font-weight: 700; line-height: 1.3; letter-spacing: 0; margin: 12px 0 6px; padding: 0 12px; }
+  .logo { text-align: center; color: var(--gold); font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif; font-size: 28px; font-weight: 700; line-height: 1.3; letter-spacing: 0.04em; margin: 12px 0 6px; padding: 0 12px; }
   .stop {
     display: block;
     width: 100%;
     margin-top: 12px;
     padding: 16px 8px;
     background: var(--accent);
-    color: #0B1220;
+    color: #1A1204;
     border: 0;
-    border-radius: 16px;
+    border-radius: 10px;
     font-size: 22px;
     line-height: 1.2;
     text-align: center;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.08em;
   }
   .stop:active { filter: brightness(0.92); }
   .sub { text-align: center; margin: 0 0 14px; color: var(--muted); font-weight: 500; }
   .phone { max-width: 480px; margin: 0 auto; padding: 8px 14px 36px; }
   .screen { max-width: 1140px; margin: 0 auto; padding: 8px 16px 40px; }
-  .wnd { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 0; margin: 14px 0; }
-  .wnd .in { border: 0; padding: 14px 16px; }
-  .wnd .d { display: none; }
-  .wnd.gold { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
-  .wnd.red { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
-  .wnd.now { border-color: var(--accent); }
-  .cap { position: absolute; top: -11px; left: 14px; background: var(--card); color: var(--gold); padding: 0 8px; line-height: 1.2; z-index: 1; font-size: 13px; border-radius: 8px; }
+  .wnd { position: relative; background: var(--card); border: 3px solid var(--gold); border-radius: 12px; padding: 3px; margin: 14px 0; box-shadow: 0 0 0 1px #FFF4C8 inset; }
+  .wnd .in { border: 1px solid rgba(255,244,200,0.55); border-radius: 8px; padding: 14px 16px; }
+  .wnd .d { position: absolute; width: 7px; height: 7px; background: var(--gold); transform: rotate(45deg); }
+  .wnd .d.tl { top: -4px; left: -4px; }
+  .wnd .d.tr { top: -4px; right: -4px; }
+  .wnd .d.bl { bottom: -4px; left: -4px; }
+  .wnd .d.br { bottom: -4px; right: -4px; }
+  .wnd.gold { border-color: #FFE08A; box-shadow: 0 0 0 1px #FFF4C8 inset, 0 0 18px rgba(240,193,74,0.35); }
+  .wnd.red { border-color: var(--bad); box-shadow: 0 0 0 1px #FFD0D0 inset, 0 0 18px rgba(255,107,107,0.28); }
+  .wnd.now { border-color: #FFE08A; }
+  .cap { position: absolute; top: -12px; left: 14px; background: var(--card); color: var(--gold); padding: 0 8px; line-height: 1.2; z-index: 1; font-size: 13px; }
   .bl { animation: blink 0.7s steps(1, end) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .cmd { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 6px 2px; background: transparent; border: none; text-align: left; font-size: 18px; line-height: 1.3; }
@@ -87,26 +94,26 @@
   .cmd:disabled { color: #737373; }
   .cur { display: none; }
   .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-  .cell { display: block; width: 100%; background: #141925; border: 1px solid var(--line); border-radius: 14px; padding: 8px 4px 6px; color: var(--text); text-align: center; }
-  .cell.sel { border-color: var(--accent); background: #1B2740; color: var(--text); box-shadow: 0 0 0 1px var(--accent); }
-  .cell svg { width: 100%; height: auto; border-radius: 12px; }
+  .cell { display: block; width: 100%; background: #08182F; border: 1px solid #8A7040; border-radius: 10px; padding: 8px 4px 6px; color: var(--text); text-align: center; }
+  .cell.sel { border-color: var(--gold); background: #14305C; color: var(--text); box-shadow: 0 0 0 1px var(--gold); }
+  .cell svg { width: 100%; height: auto; border-radius: 8px; }
   .lb { display: flex; justify-content: center; align-items: center; font-size: 11px; line-height: 1.2; margin-top: 4px; font-weight: 700; }
   .nm.long { font-size: 10px; }
   .stat { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
   .k { color: var(--muted); width: 4.2em; flex: none; font-size: 13px; font-weight: 700; }
   .hero { display: flex; gap: 12px; align-items: center; }
-  .hero svg { width: 72px; height: 72px; flex: none; border-radius: 16px; }
-  .pick { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; margin: 4px 0 10px; padding: 10px; background: #1B2740; border: 1px solid var(--accent); border-radius: 16px; }
-  .pick svg { width: 64px; height: 64px; flex: none; border-radius: 14px; }
+  .hero svg { width: 72px; height: 72px; flex: none; border-radius: 10px; }
+  .pick { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; margin: 4px 0 10px; padding: 10px; background: #14305C; border: 1px solid var(--gold); border-radius: 10px; }
+  .pick svg { width: 64px; height: 64px; flex: none; border-radius: 8px; }
   .pick .k { display: block; width: auto; margin-bottom: 2px; }
-  .subbtn { display: block; width: 100%; margin-top: 10px; min-height: 52px; padding: 8px; border: 1px solid var(--line); border-radius: 14px; background: #141925; color: var(--text); font-size: 16px; text-align: center; }
-  .subbtn:active { background: #222A3A; }
+  .subbtn { display: block; width: 100%; margin-top: 10px; min-height: 52px; padding: 8px; border: 1px solid var(--gold); border-radius: 10px; background: #08182F; color: var(--text); font-size: 16px; text-align: center; }
+  .subbtn:active { background: #14305C; }
   .huge { color: var(--accent); font-size: 64px; line-height: 1; text-align: center; margin: 6px 0; }
   .runlabel { color: var(--accent); text-align: center; font-size: 22px; line-height: 1.2; margin: 4px 0 8px; font-weight: 700; }
-  .stage { position: relative; height: 240px; margin: 0 0 8px; overflow: hidden; background: #121722; border: 1px solid var(--line); border-radius: 16px; }
+  .stage { position: relative; height: 240px; margin: 0 0 8px; overflow: hidden; background: #08182F; border: 1px solid #8A7040; border-radius: 10px; }
   .walker { position: absolute; left: 0; top: 0; width: 72px; height: 72px; transform-origin: center center; }
   .walker.small { width: 48px; height: 48px; }
-  .walker svg { width: 100%; height: 100%; display: block; border-radius: 14px; }
+  .walker svg { width: 100%; height: 100%; display: block; border-radius: 10px; }
   .msg { white-space: pre-wrap; min-height: 2.6em; }
   .note { margin-top: 8px; }
   .top { display: grid; grid-template-columns: 250px 1fr; gap: 12px; align-items: start; }
@@ -118,7 +125,7 @@
   .board.show .side { display: flex; flex-direction: column; justify-content: center; height: 100%; overflow: hidden; }
   .board.show .side .wnd .in { padding: 10px; }
   .board.show #qr { width: min(100%, calc(100vh - 280px)); height: auto; aspect-ratio: 1; margin: 4px auto; }
-  .live-next { display: block; width: 100%; margin-top: 8px; min-height: 48px; border: 1px solid var(--line); border-radius: 14px; background: #141925; color: var(--text); font-size: 18px; }
+  .live-next { display: block; width: 100%; margin-top: 8px; min-height: 48px; border: 1px solid var(--gold); border-radius: 10px; background: #08182F; color: var(--text); font-size: 18px; }
   .board.show #qr canvas, .board.show #qr img { width: 100% !important; height: auto !important; border-radius: 8px; }
   .side { min-height: 0; overflow: auto; }
   .side .wnd { margin: 6px 0; }
@@ -128,7 +135,7 @@
   .board .party { height: 100%; min-height: 0; align-content: start; gap: 8px; }
   .board .party .wnd { margin: 0; }
   .board .party .wnd .in { padding: 6px 10px; display: flex; align-items: center; height: 100%; }
-  .board .who svg { width: 40px; height: 40px; border-radius: 10px; }
+  .board .who svg { width: 40px; height: 40px; border-radius: 8px; }
   .board .pname { font-size: 16px; }
   .board .party.dense .job { display: none; }
   .board .party.dense .who { gap: 6px; }
@@ -136,9 +143,9 @@
   .board .party.dense .who svg { width: 28px; height: 28px; }
   .board .party.dense .pname { font-size: 14px; white-space: nowrap; overflow: hidden; }
   .who { display: flex; gap: 10px; align-items: center; }
-  .who svg { width: 64px; height: 64px; flex: none; border-radius: 14px; }
+  .who svg { width: 64px; height: 64px; flex: none; border-radius: 10px; }
   .who.big { align-items: center; }
-  .who.big svg { width: 112px; height: 112px; border-radius: 22px; }
+  .who.big svg { width: 112px; height: 112px; border-radius: 14px; }
   .pname { font-size: 18px; overflow-wrap: anywhere; line-height: 1.3; font-weight: 700; }
   .who.big .pname { font-size: 26px; }
   .job { font-size: 13px; line-height: 1.3; color: var(--muted); font-weight: 500; }
@@ -155,7 +162,7 @@
   .rankmark.long { font-size: 16px; }
   .rankmark.bad { color: var(--bad); }
   .who.mini { gap: 8px; }
-  .who.mini svg { width: 32px; height: 32px; border-radius: 8px; }
+  .who.mini svg { width: 32px; height: 32px; border-radius: 6px; }
   .who.mini .pname { font-size: 16px; white-space: nowrap; overflow: hidden; }
   .who.mini .num { font-size: 13px; }
   .stage-mid { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
@@ -191,16 +198,16 @@
   .duel { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
   .vs { display: flex; align-items: center; justify-content: center; color: var(--gold); font-size: 22px; padding: 8px; }
   .solo { max-width: 520px; margin: 0 auto; }
-  #qr { background: #FFFFFF; width: 168px; height: 168px; margin: 8px auto; border-radius: 12px; padding: 8px; }
+  #qr { background: #FFFFFF; width: 168px; height: 168px; margin: 8px auto; border-radius: 8px; padding: 8px; }
   #qr img, #qr canvas { display: block; }
   .url { word-break: break-all; font-size: 12px; line-height: 1.4; user-select: text; -webkit-user-select: text; text-align: center; }
   .center { text-align: center; }
   .step { display: flex; justify-content: center; gap: 12px; margin-top: 8px; }
-  .step button { width: 64px; height: 44px; border: 1px solid var(--line); background: #141925; font-size: 24px; line-height: 1; }
+  .step button { width: 64px; height: 44px; border: 1px solid var(--gold); background: #08182F; font-size: 24px; line-height: 1; }
   .ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0 20px; }
-  .ops button { min-height: 48px; border: 1px solid var(--line); background: #141925; padding: 8px; font-size: 15px; white-space: nowrap; }
+  .ops button { min-height: 48px; border: 1px solid var(--gold); background: #08182F; padding: 8px; font-size: 15px; white-space: nowrap; }
   #counts { font-size: 13px; line-height: 1.45; }
-  .ops button.main { background: var(--accent); color: #0B1220; border-color: var(--accent); }
+  .ops button.main { background: var(--accent); color: #1A1204; border-color: var(--accent); }
   .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
   .gap { height: 8px; }
   body.flash { background: #FFFFFF; }
@@ -232,26 +239,26 @@ const LS_KEY = "naidokei-party-v1";
 const isAdmin = new URLSearchParams(location.search).get("admin") === "1";
 
 const CHARACTERS = [
-  { name: "ヒーロー", bg: "#3B6FE0", art: "hero" },
-  { name: "戦士", bg: "#4B5568", art: "warrior" },
-  { name: "魔法使い", bg: "#6D4AFF", art: "mage" },
-  { name: "僧侶", bg: "#2F9E6B", art: "priest" },
-  { name: "あらくれ者", bg: "#C45C26", art: "rough" },
-  { name: "遊び人", bg: "#D9488A", art: "play" },
-  { name: "旅人", bg: "#B5813A", art: "traveler" },
-  { name: "王様", bg: "#B4233A", art: "king" },
-  { name: "姫", bg: "#E06A9A", art: "princess" },
-  { name: "魔王", bg: "#5B2A86", art: "lord" },
-  { name: "坊や", bg: "#2F8FDB", art: "boy" },
-  { name: "まじないし", bg: "#3D4C8A", art: "fake" },
-  { name: "悪魔", bg: "#4338CA", art: "devil" },
-  { name: "ボス", bg: "#6B7280", art: "boss" },
-  { name: "化け物", bg: "#1F7A4D", art: "monster" },
-  { name: "占い師", bg: "#3F3A78", art: "seer" },
-  { name: "詐欺師", bg: "#A16207", art: "trick" },
-  { name: "下っ端", bg: "#57534E", art: "grunt" },
+  { name: "ヒーロー", bg: "#1D4ED8", art: "hero" },
+  { name: "戦士", bg: "#334155", art: "warrior" },
+  { name: "魔法使い", bg: "#5B21B6", art: "mage" },
+  { name: "僧侶", bg: "#0F766E", art: "priest" },
+  { name: "あらくれ者", bg: "#9A3412", art: "rough" },
+  { name: "遊び人", bg: "#BE185D", art: "play" },
+  { name: "旅人", bg: "#92400E", art: "traveler" },
+  { name: "王様", bg: "#9F1239", art: "king" },
+  { name: "姫", bg: "#BE4B7A", art: "princess" },
+  { name: "魔王", bg: "#3B0764", art: "lord" },
+  { name: "坊や", bg: "#0369A1", art: "boy" },
+  { name: "まじないし", bg: "#1E3A5F", art: "fake" },
+  { name: "悪魔", bg: "#7F1D1D", art: "devil" },
+  { name: "ボス", bg: "#1F2937", art: "boss" },
+  { name: "化け物", bg: "#14532D", art: "monster" },
+  { name: "占い師", bg: "#312E81", art: "seer" },
+  { name: "詐欺師", bg: "#78350F", art: "trick" },
+  { name: "下っ端", bg: "#44403C", art: "grunt" },
   { name: "もふもふ", bg: "#0F766E", art: "cat" },
-  { name: "むくむく", bg: "#C2410C", art: "dog" }
+  { name: "むくむく", bg: "#9A3412", art: "dog" }
 ];
 
 const DUMMIES = [
@@ -280,40 +287,189 @@ function charBy(id) {
   var n = Number(id);
   return (n >= 0 && n < CHARACTERS.length) ? CHARACTERS[n] : CHARACTERS[0];
 }
-function face(skin, smile) {
+function face(skin, smile, y) {
+  y = y || 30;
   var mouth = smile
-    ? '<path d="M26 41c2.4 2.4 9.6 2.4 12 0" fill="none" stroke="#1C1917" stroke-width="1.8" stroke-linecap="round"/>'
-    : '<path d="M27 42h10" fill="none" stroke="#1C1917" stroke-width="1.8" stroke-linecap="round"/>';
-  return '<circle cx="32" cy="36" r="15" fill="' + skin + '"/>' +
-    '<circle cx="26.5" cy="35" r="1.7" fill="#1C1917"/>' +
-    '<circle cx="37.5" cy="35" r="1.7" fill="#1C1917"/>' + mouth;
+    ? '<path d="M27 ' + (y + 8) + 'c2.2 2.2 7.8 2.2 10 0" fill="none" stroke="#1C1917" stroke-width="1.7" stroke-linecap="round"/>'
+    : '<path d="M28 ' + (y + 9) + 'h8" fill="none" stroke="#1C1917" stroke-width="1.7" stroke-linecap="round"/>';
+  return '<circle cx="32" cy="' + y + '" r="13" fill="' + skin + '"/>' +
+    '<circle cx="27.2" cy="' + (y - 1) + '" r="1.6" fill="#1C1917"/>' +
+    '<circle cx="36.8" cy="' + (y - 1) + '" r="1.6" fill="#1C1917"/>' + mouth;
 }
 function svgOf(ch, size) {
   var skin = "#F3C7A4";
   var body = "";
   var art = ch.art;
-  if (art === "hero") body = face(skin, true) + '<path d="M18 28c3-14 25-14 28 0c-6-6-22-6-28 0z" fill="#F2C14E"/>' + '<path d="M22 50c4 7 16 7 20 0" fill="#E85D4C"/>';
-  else if (art === "warrior") body = face(skin, false) + '<path d="M16 32c1-16 31-16 32 0v-4c-2-12-28-12-32 0z" fill="#E5E7EB"/>' + '<rect x="18" y="28" width="28" height="5" rx="2" fill="#CBD5E1"/>';
-  else if (art === "mage") body = face(skin, true) + '<path d="M32 6l13 20H19z" fill="#DDD6FE"/>' + '<circle cx="48" cy="46" r="4" fill="#F5C451"/>';
-  else if (art === "priest") body = '<path d="M15 30c2-16 32-16 34 0v16c-8 6-26 6-34 0z" fill="#F8FAFC"/>' + face(skin, true);
-  else if (art === "rough") body = face(skin, false) + '<path d="M18 24c5-8 23-8 28 0" fill="#3F2A1D"/>' + '<rect x="16" y="26" width="32" height="5" rx="2.5" fill="#F8FAFC"/>';
-  else if (art === "play") body = face(skin, true) + '<path d="M18 26c2-12 26-12 28 0H18z" fill="#FDE68A"/>' + '<circle cx="46" cy="16" r="3.5" fill="#FB7185"/>';
-  else if (art === "traveler") body = face(skin, true) + '<ellipse cx="32" cy="22" rx="20" ry="6" fill="#F5D08A"/>' + '<rect x="20" y="20" width="24" height="5" rx="2" fill="#92400E"/>';
-  else if (art === "king") body = face(skin, false) + '<path d="M18 24l4-10 6 6 4-10 4 10 6-6 4 10z" fill="#F5C451"/>' + '<path d="M24 45c2 5 14 5 16 0c-4 3-12 3-16 0z" fill="#3F2A1D"/>';
-  else if (art === "princess") body = '<path d="M16 32c2-10 8-14 16-14s14 4 16 14v14c-5 6-27 6-32 0z" fill="#F9A8D4"/>' + face(skin, true) + '<path d="M22 20l3-6 4 4 3-7 3 7 4-4 3 6z" fill="#F5C451"/>';
-  else if (art === "lord") body = face("#E7C2B0", false) + '<path d="M16 28l6-14 4 8 6-12 6 12 4-8 6 14c-8-4-24-4-32 0z" fill="#1F1630"/>';
-  else if (art === "boy") body = face(skin, true) + '<path d="M18 30c2-12 26-12 28 0c-6-7-22-7-28 0z" fill="#1F2937"/>';
-  else if (art === "fake") body = face(skin, false) + '<path d="M18 28c3-10 25-10 28 0H18z" fill="#BFDBFE"/>' + '<circle cx="32" cy="50" r="4" fill="#DBEAFE"/>';
-  else if (art === "devil") body = '<path d="M18 28l-5-14 11 7M46 28l5-14-11 7" fill="#FECACA"/>' + face("#F0B7A4", false);
-  else if (art === "boss") body = '<rect x="16" y="20" width="32" height="28" rx="8" fill="#E5E7EB"/>' + '<circle cx="26" cy="34" r="2.2" fill="#111827"/>' + '<circle cx="38" cy="34" r="2.2" fill="#111827"/>' + '<rect x="26" y="42" width="12" height="3" rx="1.5" fill="#111827"/>';
-  else if (art === "monster") body = '<path d="M14 30c0-12 8-18 18-18s18 6 18 18-8 20-18 20-18-8-18-20z" fill="#86EFAC"/>' + '<circle cx="25" cy="32" r="3" fill="#14532D"/>' + '<circle cx="39" cy="32" r="3" fill="#14532D"/>' + '<path d="M24 42c4 4 12 4 16 0" fill="none" stroke="#14532D" stroke-width="2" stroke-linecap="round"/>';
-  else if (art === "seer") body = '<path d="M12 40c3-24 37-24 40 0c-8-10-32-10-40 0z" fill="#C4B5FD"/>' + face(skin, false) + '<circle cx="32" cy="54" r="5" fill="#F5C451"/>';
-  else if (art === "trick") body = face(skin, true) + '<path d="M16 28c4-12 28-12 32 0H16z" fill="#FDE68A"/>';
-  else if (art === "grunt") body = face(skin, false) + '<path d="M17 30c2-12 28-12 30 0v-2c-3-12-27-12-30 0z" fill="#D6D3D1"/>';
-  else if (art === "cat") body = '<path d="M16 28l4-14 8 8M48 28l-4-14-8 8" fill="#F8FAFC"/>' + '<circle cx="32" cy="36" r="16" fill="#F8FAFC"/>' + '<circle cx="26" cy="35" r="1.8" fill="#1C1917"/>' + '<circle cx="38" cy="35" r="1.8" fill="#1C1917"/>' + '<path d="M30 40h4" stroke="#FB7185" stroke-width="2" stroke-linecap="round"/>';
-  else if (art === "dog") body = '<ellipse cx="16" cy="30" rx="6" ry="10" fill="#FDBA74"/>' + '<ellipse cx="48" cy="30" rx="6" ry="10" fill="#FDBA74"/>' + '<circle cx="32" cy="36" r="16" fill="#FDBA74"/>' + '<circle cx="26" cy="34" r="1.8" fill="#1C1917"/>' + '<circle cx="38" cy="34" r="1.8" fill="#1C1917"/>' + '<ellipse cx="32" cy="42" rx="4" ry="3" fill="#7C2D12"/>';
-  else body = face(skin, true);
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" role="img" aria-label="' + esc(ch.name) + '"><rect width="64" height="64" rx="16" fill="' + ch.bg + '"/>' + body + "</svg>";
+  if (art === "hero") {
+    body = '<path d="M10 64c2-16 12-22 22-22s20 6 22 22z" fill="#1E3A8A"/>' +
+      '<path d="M18 46c4 8 24 8 28 0v18H18z" fill="#2563EB"/>' +
+      '<path d="M14 50c-6 4-8 14-8 14h12c0-8 2-12 6-14z" fill="#DC2626"/>' +
+      face(skin, true, 30) +
+      '<path d="M18 24c3-12 25-12 28 0c-6-6-22-6-28 0z" fill="#F2C14E"/>' +
+      '<rect x="46" y="34" width="4" height="22" rx="1.5" fill="#E5E7EB"/>' +
+      '<rect x="43" y="32" width="10" height="4" rx="1.5" fill="#F0C14A"/>';
+  } else if (art === "warrior") {
+    body = '<path d="M8 64c2-14 12-20 24-20s22 6 24 20z" fill="#64748B"/>' +
+      '<path d="M16 48h32v16H16z" fill="#94A3B8"/>' +
+      '<rect x="28" y="50" width="8" height="10" rx="1" fill="#CBD5E1"/>' +
+      face(skin, false, 34) +
+      '<path d="M16 28c2-14 30-14 32 0v-2c-2-12-28-12-32 0z" fill="#E5E7EB"/>' +
+      '<path d="M18 26h28v4H18z" fill="#94A3B8"/>' +
+      '<path d="M30 14h4v12h-4z" fill="#CBD5E1"/>' +
+      '<rect x="47" y="36" width="4" height="20" rx="1.5" fill="#E5E7EB"/>' +
+      '<rect x="44" y="34" width="10" height="4" rx="1.5" fill="#F0C14A"/>';
+  } else if (art === "mage") {
+    body = '<path d="M12 64c2-16 10-22 20-22s18 6 20 22z" fill="#4C1D95"/>' +
+      '<path d="M20 46c3 8 21 8 24 0v18H20z" fill="#6D28D9"/>' +
+      face(skin, true, 34) +
+      '<path d="M32 4l16 26H16z" fill="#DDD6FE"/>' +
+      '<rect x="18" y="28" width="28" height="5" rx="2" fill="#C4B5FD"/>' +
+      '<circle cx="50" cy="48" r="5" fill="#F0C14A"/>' +
+      '<rect x="48.5" y="40" width="3" height="16" rx="1.5" fill="#A78BFA"/>';
+  } else if (art === "priest") {
+    body = '<path d="M12 64c2-16 10-22 20-22s18 6 20 22z" fill="#F8FAFC"/>' +
+      '<path d="M22 46h20v18H22z" fill="#E2E8F0"/>' +
+      '<path d="M30 48h4v14h-4z" fill="#F0C14A"/>' +
+      '<path d="M14 28c2-16 34-16 36 0v18c-8 6-28 6-36 0z" fill="#F8FAFC"/>' +
+      face(skin, true, 32) +
+      '<circle cx="32" cy="18" r="3" fill="#F0C14A"/>';
+  } else if (art === "rough") {
+    body = '<path d="M8 64c3-14 12-20 24-20s21 6 24 20z" fill="#7C2D12"/>' +
+      '<path d="M18 48c4 6 24 6 28 0v16H18z" fill="#C2410C"/>' +
+      face("#E8B48A", false, 32) +
+      '<path d="M18 24c4-10 24-10 28 0" fill="#3F2A1D"/>' +
+      '<rect x="16" y="24" width="32" height="5" rx="2" fill="#F8FAFC"/>' +
+      '<path d="M22 36l6 2" stroke="#7F1D1D" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<rect x="46" y="40" width="5" height="18" rx="2" fill="#A16207"/>';
+  } else if (art === "play") {
+    body = '<path d="M12 64c2-16 10-22 20-22s18 6 20 22z" fill="#9D174D"/>' +
+      '<path d="M20 46c3 8 21 8 24 0v18H20z" fill="#DB2777"/>' +
+      face(skin, true, 32) +
+      '<path d="M16 26c2-12 30-12 32 0H16z" fill="#FDE68A"/>' +
+      '<path d="M44 12c6 2 8 8 4 12" fill="none" stroke="#FB7185" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="48" cy="22" r="3" fill="#F472B6"/>' +
+      '<ellipse cx="50" cy="48" rx="6" ry="4" fill="#F0C14A"/>';
+  } else if (art === "traveler") {
+    body = '<path d="M10 64c2-16 12-22 22-22s20 6 22 22z" fill="#78350F"/>' +
+      '<path d="M18 46c4 8 24 8 28 0v18H18z" fill="#B45309"/>' +
+      face(skin, true, 34) +
+      '<ellipse cx="32" cy="22" rx="22" ry="6" fill="#F5D08A"/>' +
+      '<path d="M20 22c2-10 22-10 24 0" fill="#92400E"/>' +
+      '<rect x="46" y="36" width="4" height="22" rx="2" fill="#D6D3D1"/>';
+  } else if (art === "king") {
+    body = '<path d="M8 64c2-16 12-22 24-22s22 6 24 22z" fill="#7F1D1D"/>' +
+      '<path d="M16 46c4 8 28 8 32 0v18H16z" fill="#B91C1C"/>' +
+      '<path d="M14 50h8v14h-8zm28 0h8v14h-8z" fill="#F8FAFC"/>' +
+      face(skin, false, 34) +
+      '<path d="M16 24l5-12 6 7 5-12 5 12 6-7 5 12z" fill="#F0C14A"/>' +
+      '<path d="M24 42c2 6 14 6 16 0c-4 3-12 3-16 0z" fill="#3F2A1D"/>' +
+      '<circle cx="32" cy="16" r="2" fill="#DC2626"/>';
+  } else if (art === "princess") {
+    body = '<path d="M12 64c2-16 10-22 20-22s18 6 20 22z" fill="#F9A8D4"/>' +
+      '<path d="M20 46c3 8 21 8 24 0v18H20z" fill="#F472B6"/>' +
+      '<path d="M14 30c2-12 8-16 18-16s16 4 18 16v16c-6 6-30 6-36 0z" fill="#FBCFE8"/>' +
+      face(skin, true, 32) +
+      '<path d="M20 20l3-7 5 4 4-8 4 8 5-4 3 7z" fill="#F0C14A"/>';
+  } else if (art === "lord") {
+    body = '<path d="M4 64c3-16 14-24 28-24s25 8 28 24z" fill="#1E1B4B"/>' +
+      '<path d="M14 46c4 10 32 10 36 0v18H14z" fill="#4C1D95"/>' +
+      '<path d="M12 28c-8-2-12 8-8 16c6-4 8-8 10-12zm40 0c8-2 12 8 8 16c-6-4-8-8-10-12z" fill="#2E1065"/>' +
+      face("#E7C2B0", false, 34) +
+      '<path d="M16 26l6-16 5 8 5-12 5 12 5-8 6 16c-8-4-24-4-32 0z" fill="#111827"/>' +
+      '<path d="M14 24c-8-14 2-20 8-10c-4 2-6 6-8 10zm36 0c8-14-2-20-8-10c4 2 6 6 8 10z" fill="#F0C14A"/>' +
+      '<circle cx="27.2" cy="33" r="1.8" fill="#F87171"/>' +
+      '<circle cx="36.8" cy="33" r="1.8" fill="#F87171"/>' +
+      '<path d="M27 42h10" stroke="#7F1D1D" stroke-width="1.7" stroke-linecap="round"/>';
+  } else if (art === "boy") {
+    body = '<path d="M16 64c2-14 8-18 16-18s14 4 16 18z" fill="#0284C7"/>' +
+      '<path d="M22 50c2 6 18 6 20 0v14H22z" fill="#38BDF8"/>' +
+      '<circle cx="32" cy="32" r="14" fill="' + skin + '"/>' +
+      '<circle cx="26.5" cy="31" r="2" fill="#1C1917"/>' +
+      '<circle cx="37.5" cy="31" r="2" fill="#1C1917"/>' +
+      '<path d="M27 39c2.4 2.4 7.6 2.4 10 0" fill="none" stroke="#1C1917" stroke-width="1.7" stroke-linecap="round"/>' +
+      '<path d="M17 28c3-14 27-14 30 0c-7-7-23-7-30 0z" fill="#1F2937"/>' +
+      '<circle cx="22" cy="36" r="2.2" fill="#F9A8D4"/>' +
+      '<circle cx="42" cy="36" r="2.2" fill="#F9A8D4"/>';
+  } else if (art === "fake") {
+    body = '<path d="M12 64c2-16 10-22 20-22s18 6 20 22z" fill="#1E3A5F"/>' +
+      '<path d="M20 46c3 8 21 8 24 0v18H20z" fill="#1D4E89"/>' +
+      face(skin, false, 32) +
+      '<path d="M18 24c4-10 24-10 28 0c-6-4-22-4-28 0z" fill="#0F172A"/>' +
+      '<path d="M22 30h6M36 30h6" stroke="#7C3AED" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<circle cx="23" cy="48" r="2.4" fill="#F0C14A"/>' +
+      '<circle cx="32" cy="51" r="2.4" fill="#F0C14A"/>' +
+      '<circle cx="41" cy="48" r="2.4" fill="#F0C14A"/>' +
+      '<rect x="27" y="18" width="10" height="12" rx="1" fill="#F8FAFC"/>' +
+      '<path d="M29 22h6M29 25h6" stroke="#B91C1C" stroke-width="1.3"/>';
+  } else if (art === "devil") {
+    body = '<path d="M10 64c2-16 12-22 22-22s20 6 22 22z" fill="#7F1D1D"/>' +
+      '<path d="M8 40c-6 2-8 10-4 16c6-4 8-8 10-12zm48 0c6 2 8 10 4 16c-6-4-8-8-10-12z" fill="#991B1B"/>' +
+      face("#F0A090", false, 32) +
+      '<path d="M18 26l-6-16 12 8M46 26l6-16-12 8" fill="#FECACA"/>' +
+      '<path d="M26 40c3 3 9 3 12 0" fill="none" stroke="#7F1D1D" stroke-width="1.7" stroke-linecap="round"/>';
+  } else if (art === "boss") {
+    body = '<path d="M4 64c2-16 14-24 28-24s26 8 28 24z" fill="#111827"/>' +
+      '<path d="M12 46h40v18H12z" fill="#374151"/>' +
+      '<rect x="14" y="22" width="36" height="28" rx="8" fill="#E5E7EB"/>' +
+      '<circle cx="25" cy="34" r="2.4" fill="#111827"/>' +
+      '<circle cx="39" cy="34" r="2.4" fill="#111827"/>' +
+      '<rect x="25" y="42" width="14" height="3.5" rx="1.5" fill="#111827"/>' +
+      '<path d="M10 28h8v10h-8zm36 0h8v10h-8z" fill="#F0C14A"/>' +
+      '<rect x="28" y="16" width="8" height="8" rx="2" fill="#F0C14A"/>';
+  } else if (art === "monster") {
+    body = '<path d="M10 40c0-16 10-26 22-26s22 10 22 26-10 22-22 22-22-6-22-22z" fill="#4ADE80"/>' +
+      '<path d="M16 22l-4-10 10 6M48 22l4-10-10 6" fill="#86EFAC"/>' +
+      '<circle cx="24" cy="34" r="4" fill="#14532D"/>' +
+      '<circle cx="40" cy="34" r="4" fill="#14532D"/>' +
+      '<circle cx="25.2" cy="33" r="1.4" fill="#F8FAFC"/>' +
+      '<circle cx="41.2" cy="33" r="1.4" fill="#F8FAFC"/>' +
+      '<path d="M22 46c4 6 16 6 20 0" fill="none" stroke="#14532D" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M26 46l2 5 2-5 2 5 2-5 2 5 2-5" fill="#F8FAFC"/>';
+  } else if (art === "seer") {
+    body = '<path d="M12 64c2-16 10-22 20-22s18 6 20 22z" fill="#312E81"/>' +
+      '<path d="M12 34c3-20 37-20 40 0v16H12z" fill="#C4B5FD"/>' +
+      face(skin, false, 32) +
+      '<circle cx="32" cy="54" r="7" fill="#F0C14A"/>' +
+      '<circle cx="30" cy="52" r="2.2" fill="#FFF7D6"/>';
+  } else if (art === "trick") {
+    body = '<path d="M12 64c2-16 10-22 20-22s18 6 20 22z" fill="#78350F"/>' +
+      '<path d="M20 46c3 8 21 8 24 0v18H20z" fill="#B45309"/>' +
+      face(skin, true, 33) +
+      '<path d="M27 40c3 1 8 0 10-2" fill="none" stroke="#1C1917" stroke-width="1.6" stroke-linecap="round"/>' +
+      '<path d="M14 26c2-4 8-6 18-6s16 2 18 6H14z" fill="#1C1917"/>' +
+      '<rect x="18" y="12" width="28" height="14" rx="2" fill="#1C1917"/>' +
+      '<rect x="18" y="22" width="28" height="3" fill="#F0C14A"/>' +
+      '<circle cx="40" cy="32" r="4.2" fill="none" stroke="#F0C14A" stroke-width="1.7"/>' +
+      '<path d="M35.8 32H28" stroke="#F0C14A" stroke-width="1.5"/>' +
+      '<rect x="45" y="42" width="10" height="14" rx="1.5" fill="#F8FAFC"/>' +
+      '<path d="M47.5 47h5M47.5 51h5" stroke="#B91C1C" stroke-width="1.4"/>';
+  } else if (art === "grunt") {
+    body = '<path d="M16 64c2-14 8-18 16-18s14 4 16 18z" fill="#57534E"/>' +
+      '<path d="M22 50c2 6 18 6 20 0v14H22z" fill="#78716C"/>' +
+      face(skin, false, 35) +
+      '<path d="M27 43c2-1 8-1 10 0" fill="none" stroke="#1C1917" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M17 32c2-12 28-12 30 0v3H17z" fill="#A8A29E"/>' +
+      '<rect x="19" y="30" width="26" height="4" rx="2" fill="#D6D3D1"/>' +
+      '<ellipse cx="47" cy="26" rx="2.2" ry="3.2" fill="#93C5FD"/>';
+  } else if (art === "cat") {
+    body = '<path d="M14 30l5-16 9 10M50 30l-5-16-9 10" fill="#F8FAFC"/>' +
+      '<circle cx="32" cy="36" r="18" fill="#F8FAFC"/>' +
+      '<circle cx="18" cy="40" r="7" fill="#F8FAFC"/>' +
+      '<circle cx="46" cy="40" r="7" fill="#F8FAFC"/>' +
+      '<circle cx="25" cy="35" r="2" fill="#1C1917"/>' +
+      '<circle cx="39" cy="35" r="2" fill="#1C1917"/>' +
+      '<path d="M30 41h4" stroke="#FB7185" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M20 44c4 6 20 6 24 0" fill="#F8FAFC"/>';
+  } else if (art === "dog") {
+    body = '<ellipse cx="14" cy="32" rx="8" ry="12" fill="#FDBA74"/>' +
+      '<ellipse cx="50" cy="32" rx="8" ry="12" fill="#FDBA74"/>' +
+      '<circle cx="32" cy="36" r="18" fill="#FDBA74"/>' +
+      '<circle cx="25" cy="34" r="2" fill="#1C1917"/>' +
+      '<circle cx="39" cy="34" r="2" fill="#1C1917"/>' +
+      '<ellipse cx="32" cy="43" rx="5" ry="3.5" fill="#7C2D12"/>' +
+      '<path d="M32 46c0 5 4 7 4 7" fill="none" stroke="#FB7185" stroke-width="2" stroke-linecap="round"/>';
+  } else body = face(skin, true, 32);
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="' + size + '" height="' + size + '" role="img" aria-label="' + esc(ch.name) + '"><rect width="64" height="64" rx="10" fill="' + ch.bg + '"/><rect x="2.5" y="2.5" width="59" height="59" rx="8" fill="none" stroke="#F0C14A" stroke-width="2"/>' + body + "</svg>";
 }
 function wnd(cap, inner, cls) {
   return '<div class="wnd' + (cls ? " " + cls : "") + '"><i class="d tl"></i><i class="d tr"></i><i class="d bl"></i><i class="d br"></i>' +
