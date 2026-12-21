@@ -104,6 +104,11 @@
   .k { color: #FACC15; width: 4.2em; flex: none; }
   .hero { display: flex; gap: 12px; align-items: center; }
   .hero svg { width: 72px; height: 72px; flex: none; }
+  .pick { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; margin: 8px 0; padding: 8px; background: #000000; border: 2px solid #FACC15; }
+  .pick svg { width: 72px; height: 72px; flex: none; }
+  .pick .k { display: block; width: auto; margin-bottom: 2px; }
+  .subbtn { display: block; width: 100%; margin-top: 10px; min-height: 52px; padding: 8px; border: 2px solid #FFFFFF; background: #000000; color: #FFFFFF; font-size: 20px; text-align: center; }
+  .subbtn:active { color: #000000; background: #FFFFFF; }
   .huge { color: #FACC15; font-size: 64px; line-height: 1; text-align: center; margin: 6px 0; }
   .runlabel { color: #FACC15; text-align: center; font-size: 28px; line-height: 1.2; margin: 4px 0 8px; }
   .stage { position: relative; height: 240px; margin: 0 0 8px; overflow: hidden; background: #000000; border: 2px solid #FFFFFF; }
@@ -624,11 +629,12 @@ function paintEntry() {
   }).join("");
   var editing = !!editingId;
   app.innerHTML = '<div class="phone"><h1 class="logo">' + (editing ? "かえる" : "エントリー") + '</h1><p class="sub">体内時計チャレンジ</p>' + localBanner() +
-    wnd("", '<form id="entryForm" autocomplete="off"><div class="stat"><span class="k">なまえ</span><input id="name" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに なまえ" value="' + esc(nameDraft) + '"></div>' +
-      '<div class="stat"><span class="k">キャラ</span><span id="selname">' + esc(CHARACTERS[selected].name) + "</span></div>" +
+    wnd("", '<form id="entryForm" autocomplete="off"><div class="pick" id="pick">' + svgOf(CHARACTERS[selected], 72) +
+      '<div><span class="k">えらんでいるアイコン</span><div class="pname" id="selname">' + esc(CHARACTERS[selected].name) + "</div></div></div>" +
+      '<div class="stat"><span class="k">なまえ</span><input id="name" maxlength="10" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="ここに なまえ" value="' + esc(nameDraft) + '"></div>' +
       '<p id="emsg" class="bad"></p><div class="gap"></div><div class="grid" id="grid">' + cells + "</div>" +
       '<div class="gap"></div><button type="submit" class="stop" id="go">' + (editing ? "かえる" : "エントリー") + "</button>" +
-      (editing ? '<button type="button" class="cmd" id="backEdit"><span class="cur" style="visibility:hidden">▶</span>もどる</button>' : "") +
+      (editing ? '<button type="button" class="subbtn" id="backEdit">もどる</button>' : "") +
       "</form>") +
     "</div>";
   document.getElementById("entryForm").addEventListener("submit", onEntry);
@@ -657,6 +663,9 @@ function pickChar(i) {
   });
   var label = document.getElementById("selname");
   if (label) label.textContent = CHARACTERS[selected].name;
+  var pick = document.getElementById("pick");
+  var icon = pick && pick.querySelector("svg");
+  if (icon) icon.outerHTML = svgOf(CHARACTERS[selected], 72);
   sfx.resume();
   sfx.pip();
 }
@@ -729,7 +738,7 @@ function paintJoined() {
     wnd("", '<div class="hero">' + svgOf(ch, 72) + "<div><div class=\"pname\">" + esc(player.name) + "</div><div class=\"job\">" + esc(ch.name) + "</div></div></div>" +
       '<p class="center">つぎの画面で 計測スタート</p>' +
       '<button type="button" class="stop" id="toStart">つぎへ</button>' +
-      '<button type="button" class="cmd" id="editBtn"><span class="cur" style="visibility:hidden">▶</span>なまえとアイコンをかえる</button>') +
+      '<button type="button" class="subbtn" id="editBtn">なまえとアイコンをかえる</button>') +
     "</div>";
   document.getElementById("toStart").onclick = function () {
     player.phase = "ready";
@@ -745,7 +754,7 @@ function paintReady() {
     wnd("", '<div class="hero">' + svgOf(ch, 72) + "<div><div class=\"pname\">" + esc(player.name) + "</div><div class=\"job\">" + esc(ch.name) + "</div></div></div>" +
       '<p class="center">もくひょう <span id="readyTarget">' + player.targetSec + "</span>びょう</p>" +
       '<button type="button" class="stop" id="startBtn">計測スタート</button>' +
-      '<button type="button" class="cmd" id="editBtn"><span class="cur" style="visibility:hidden">▶</span>なまえとアイコンをかえる</button>') +
+      '<button type="button" class="subbtn" id="editBtn">なまえとアイコンをかえる</button>') +
     "</div>";
   var btn = document.getElementById("startBtn");
   var okAt = Date.now() + 500;
